@@ -1113,23 +1113,33 @@ footer{padding:38px 0 108px;border-color:rgba(255,255,255,.09)}
   .hero-stat:nth-child(2){border-right:0}
 }
 
-#arrivals{padding:24px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-#arrivalName{grid-column:1/-1;color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin:0}
-.arrival{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px 18px;padding:20px;background:linear-gradient(110deg,#302718,#151619 70%);border:1px solid #66502e;border-radius:16px}
-.arrival .icon{width:64px;height:64px;margin:0;border-radius:16px;overflow:hidden}
-.arrival h3{font-size:22px;line-height:1.25;margin:0 0 5px}
-.arrival p{font-size:14px;color:var(--cream);margin:0}
+#arrivals{padding:20px 0 0}
+.arrival-head,.arrival-controls{display:flex;align-items:center;gap:9px}
+.arrival-head{justify-content:space-between;margin-bottom:12px;color:var(--gold)}
+#arrivalName{font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;margin:0}
+.arrival-controls{font-size:13px;font-variant-numeric:tabular-nums}
+.arrival-controls button{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#201e1b;color:var(--gold);border:1px solid #685331;font-size:22px;cursor:pointer}
+.arrival-controls button:hover{background:#40341f}
+#arrivalTrack{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+#arrivalTrack::-webkit-scrollbar{display:none}
+.arrival{flex:0 0 calc((100% - 28px)/3);min-width:0;scroll-snap-align:start;display:grid;grid-template-columns:56px 1fr;grid-template-rows:auto 1fr auto;gap:12px 14px;padding:18px;background:radial-gradient(ellipse at top left,var(--tint),transparent 85%),#151619;border:1px solid #ffffff24;border-radius:16px}
+.arrival .icon{width:56px!important;height:56px!important;margin:0;border-radius:14px;overflow:hidden;grid-row:1/3}
+.arrival h3{font-size:19px;line-height:1.25;margin:0;align-self:center}
+.arrival p{font-size:14px;line-height:1.5;color:var(--cream);margin:0;grid-column:2}
 .arrival button{grid-column:2;justify-self:start;align-self:end}
-@media(min-width:841px){
-  .arrival{grid-template-rows:1fr auto;align-items:start;padding:16px;column-gap:12px}
-  .arrival h3{font-size:19px}
-}
-@media(max-width:840px){
-  #arrivals{grid-template-columns:1fr;padding-top:14px}
-  .arrival{padding:14px;gap:10px 14px}
-  .arrival h3{font-size:19px}
+@media(max-width:990px){.arrival{flex-basis:calc((100% - 14px)/2)}}
+@media(max-width:680px){
+  .arrival{flex-basis:93%;padding:15px;gap:10px 12px;grid-template-columns:48px 1fr}
+  .arrival .icon{width:48px!important;height:48px!important}
+  .arrival h3{font-size:18px}
   .arrival button{grid-column:1/-1;width:100%}
+  #arrivalName{letter-spacing:.07em;font-size:11px}
+  .arrival-controls{gap:6px}
 }
+#copyLink{display:inline-flex;align-items:center;gap:5px;background:none;border:0;color:var(--gold);font:inherit;font-size:14px;cursor:pointer;padding:6px 0}
+#mBody .icon.brand{width:60px;height:60px;flex:none;border-radius:14px;overflow:hidden}
+.plan .term-saving{display:block;color:var(--ok);font-size:.82rem;font-weight:600;line-height:1.45;margin-top:6px}
+.term-rate{display:block;font-size:.8rem;color:var(--cream);margin-top:3px}
 #arrivals + .hero{border:0;padding-top:36px}
 .account-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0}
 .account-row .field{width:94px;margin:0}
@@ -1392,10 +1402,10 @@ const CONFIG = {
         ]
       },
       plans: [
-        { label: { vi: "VIP · 6 tháng", en: "VIP · 6 months" }, note: { vi: "Dùng chung profile với một người", en: "Profile shared with 1 person" }, price: 25, oldPrice: 0 },
-        { label: { vi: "VIP · 12 tháng", en: "VIP · 12 months" }, note: { vi: "Dùng chung profile với một người", en: "Profile shared with 1 person" }, price: 39, oldPrice: 0, bestValue: true },
-        { label: { vi: "Premium · 6 tháng", en: "Premium · 6 months" }, note: { vi: "1 profile riêng + mã PIN", en: "Private profile + PIN" }, price: 35, oldPrice: 0 },
-        { label: { vi: "Premium · 12 tháng", en: "Premium · 12 months" }, note: { vi: "1 profile riêng + mã PIN", en: "Private profile + PIN" }, price: 59, oldPrice: 0, bestValue: true }
+        { months: 6, tier: "VIP", label: { vi: "VIP · 6 tháng", en: "VIP · 6 months" }, note: { vi: "Dùng chung profile với một người", en: "Profile shared with 1 person" }, price: 25, oldPrice: 0 },
+        { months: 12, tier: "VIP", label: { vi: "VIP · 12 tháng", en: "VIP · 12 months" }, note: { vi: "Dùng chung profile với một người", en: "Profile shared with 1 person" }, price: 39, oldPrice: 0, bestValue: true },
+        { months: 6, tier: "Premium", label: { vi: "Premium · 6 tháng", en: "Premium · 6 months" }, note: { vi: "1 profile riêng + mã PIN", en: "Private profile + PIN" }, price: 35, oldPrice: 0 },
+        { months: 12, tier: "Premium", label: { vi: "Premium · 12 tháng", en: "Premium · 12 months" }, note: { vi: "1 profile riêng + mã PIN", en: "Private profile + PIN" }, price: 59, oldPrice: 0, bestValue: true }
       ]
     },
     {
@@ -1424,9 +1434,9 @@ const CONFIG = {
         ]
       },
       plans: [
-        { label: { vi: "1 tháng", en: "1 month" }, note: { vi: "Trải nghiệm trước", en: "Try it first" }, price: 9, oldPrice: 0 },
-        { label: { vi: "3 tháng", en: "3 months" }, note: { vi: "Nhận lời mời Family khi có thông báo · bảo hành trọn gói", en: "Accept Family invitations when notified · full warranty" }, price: 20, oldPrice: 0 },
-        { label: { vi: "6 tháng", en: "6 months" }, note: { vi: "Nhận lời mời Family khi có thông báo · bảo hành trọn gói", en: "Accept Family invitations when notified · full warranty" }, price: 35, oldPrice: 0 }
+        { months: 1, label: { vi: "1 tháng", en: "1 month" }, note: { vi: "Trải nghiệm trước", en: "Try it first" }, price: 9, oldPrice: 0 },
+        { months: 3, label: { vi: "3 tháng", en: "3 months" }, note: { vi: "Nhận lời mời Family khi có thông báo · bảo hành trọn gói", en: "Accept Family invitations when notified · full warranty" }, price: 20, oldPrice: 0 },
+        { months: 6, label: { vi: "6 tháng", en: "6 months" }, note: { vi: "Nhận lời mời Family khi có thông báo · bảo hành trọn gói", en: "Accept Family invitations when notified · full warranty" }, price: 35, oldPrice: 0 }
       ]
     },
     {
@@ -1450,8 +1460,8 @@ const CONFIG = {
         ]
       },
       plans: [
-        { label: { vi: "6 tháng", en: "6 months" }, note: { vi: "Chính chủ", en: "Your own account" }, price: 25, oldPrice: 0 },
-        { label: { vi: "12 tháng", en: "12 months" }, note: { vi: "Chính chủ", en: "Your own account" }, price: 39, oldPrice: 0, bestValue: true }
+        { months: 6, label: { vi: "6 tháng", en: "6 months" }, note: { vi: "Chính chủ", en: "Your own account" }, price: 25, oldPrice: 0 },
+        { months: 12, label: { vi: "12 tháng", en: "12 months" }, note: { vi: "Chính chủ", en: "Your own account" }, price: 39, oldPrice: 0, bestValue: true }
       ]
     },
     {
@@ -1533,8 +1543,8 @@ const CONFIG = {
         ]
       },
       plans: [
-        { label: { vi: "1 tháng", en: "1 month" }, note: { vi: "", en: "" }, price: 7, oldPrice: 0 },
-        { label: { vi: "6 tháng", en: "6 months" }, note: { vi: "", en: "" }, price: 35, oldPrice: 0 }
+        { months: 1, label: { vi: "1 tháng", en: "1 month" }, note: { vi: "", en: "" }, price: 7, oldPrice: 0 },
+        { months: 6, label: { vi: "6 tháng", en: "6 months" }, note: { vi: "", en: "" }, price: 35, oldPrice: 0 }
       ]
     },
     {
@@ -1610,8 +1620,8 @@ const CONFIG = {
         en: ["Upgraded on your own account","Unlock all Premium features","Full warranty for the entire duration"]
       },
       plans: [
-        { label: { vi: "3 tháng", en: "3 months" }, note: { vi: "", en: "" }, price: 25, oldPrice: 0 },
-        { label: { vi: "6 tháng", en: "6 months" }, note: { vi: "Tiết kiệm hơn", en: "Better value" }, price: 39, oldPrice: 0 },
+        { months: 3, label: { vi: "3 tháng", en: "3 months" }, note: { vi: "", en: "" }, price: 25, oldPrice: 0 },
+        { months: 6, label: { vi: "6 tháng", en: "6 months" }, note: { vi: "Tiết kiệm hơn", en: "Better value" }, price: 39, oldPrice: 0 },
         { label: { vi: "Lifetime", en: "Lifetime" }, note: { vi: "Dùng mãi mãi", en: "Use forever" }, price: 69, oldPrice: 0 }
       ]
     },
@@ -1638,8 +1648,8 @@ const CONFIG = {
         en: ["Account provided with a password reset link","Use on up to 5 different devices","Grammarly Edu with Goals + AI — works like Premium","Full warranty for the entire duration"]
       },
       plans: [
-        { label: { vi: "6 tháng", en: "6 months" }, note: { vi: "5 thiết bị", en: "5 devices" }, price: 29, oldPrice: 0 },
-        { label: { vi: "12 tháng", en: "12 months" }, note: { vi: "5 thiết bị", en: "5 devices" }, price: 49, oldPrice: 0 }
+        { months: 6, label: { vi: "6 tháng", en: "6 months" }, note: { vi: "5 thiết bị", en: "5 devices" }, price: 29, oldPrice: 0 },
+        { months: 12, label: { vi: "12 tháng", en: "12 months" }, note: { vi: "5 thiết bị", en: "5 devices" }, price: 49, oldPrice: 0 }
       ]
     },
     {
@@ -1652,10 +1662,10 @@ const CONFIG = {
         en: ["Your own dedicated account — never shared","You can change the password freely","Never shared with anyone else","Full warranty for the entire duration"]
       },
       plans: [
-        { label: { vi: "1 tháng", en: "1 month" }, note: { vi: "", en: "" }, price: 9, oldPrice: 0 },
-        { label: { vi: "3 tháng", en: "3 months" }, note: { vi: "", en: "" }, price: 19, oldPrice: 0 },
-        { label: { vi: "6 tháng", en: "6 months" }, note: { vi: "", en: "" }, price: 29, oldPrice: 0 },
-        { label: { vi: "12 tháng", en: "12 months" }, note: { vi: "Rẻ nhất mỗi tháng", en: "Best monthly value" }, price: 49, oldPrice: 0 }
+        { months: 1, label: { vi: "1 tháng", en: "1 month" }, note: { vi: "", en: "" }, price: 9, oldPrice: 0 },
+        { months: 3, label: { vi: "3 tháng", en: "3 months" }, note: { vi: "", en: "" }, price: 19, oldPrice: 0 },
+        { months: 6, label: { vi: "6 tháng", en: "6 months" }, note: { vi: "", en: "" }, price: 29, oldPrice: 0 },
+        { months: 12, label: { vi: "12 tháng", en: "12 months" }, note: { vi: "Rẻ nhất mỗi tháng", en: "Best monthly value" }, price: 49, oldPrice: 0 }
       ]
     },
     {
@@ -1668,8 +1678,8 @@ const CONFIG = {
         en: ["Upgraded on your own Discord account","Full Nitro perks: custom emoji, 2 server boosts, large file uploads","Full 1-year warranty"]
       },
       plans: [
-        { label: { vi: "1 tháng", en: "1 month" }, note: { vi: "", en: "" }, price: 14, oldPrice: 0 },
-        { label: { vi: "12 tháng", en: "12 months" }, note: { vi: "Tiết kiệm nhất", en: "Best value" }, price: 69, oldPrice: 0 }
+        { months: 1, label: { vi: "1 tháng", en: "1 month" }, note: { vi: "", en: "" }, price: 14, oldPrice: 0 },
+        { months: 12, label: { vi: "12 tháng", en: "12 months" }, note: { vi: "Tiết kiệm nhất", en: "Best value" }, price: 69, oldPrice: 0 }
       ]
     },
     {
@@ -1786,8 +1796,8 @@ const CONFIG = {
         ]
       },
       plans: [
-        { label: { vi: "3 tháng", en: "3 months" }, note: { vi: "Gói cá nhân", en: "Personal plan" }, price: 24, oldPrice: 0 },
-        { label: { vi: "12 tháng", en: "12 months" }, note: { vi: "Gói cá nhân", en: "Personal plan" }, price: 49, oldPrice: 0, bestValue: true }
+        { months: 3, label: { vi: "3 tháng", en: "3 months" }, note: { vi: "Gói cá nhân", en: "Personal plan" }, price: 24, oldPrice: 0 },
+        { months: 12, label: { vi: "12 tháng", en: "12 months" }, note: { vi: "Gói cá nhân", en: "Personal plan" }, price: 49, oldPrice: 0, bestValue: true }
       ]
     },
     {
@@ -1848,8 +1858,8 @@ const CONFIG = {
         ]
       },
       plans: [
-        { label: { vi: "1 tháng", en: "1 month" }, note: { vi: "Shop cấp tài khoản riêng · Bảo hành 1 tháng", en: "Private account provided · 1-month warranty" }, price: 14 },
-        { label: { vi: "12 tháng", en: "12 months" }, note: { vi: "Khoảng A$12,42/tháng · Tiết kiệm A$19 so với mua 12 tháng lẻ", en: "About A$12.42/month · Save A$19 compared with 12 monthly plans" }, price: 149, bestValue: true }
+        { months: 1, label: { vi: "1 tháng", en: "1 month" }, note: { vi: "Shop cấp tài khoản riêng · Bảo hành 1 tháng", en: "Private account provided · 1-month warranty" }, price: 14 },
+        { months: 12, label: { vi: "12 tháng", en: "12 months" }, note: { vi: "Tài khoản riêng · Bảo hành 12 tháng", en: "Private account · 12-month warranty" }, price: 149, bestValue: true }
       ]
     }
   ],
@@ -2135,6 +2145,73 @@ window.addEventListener("scroll", syncProductToolsToggle, { passive:true });
 window.addEventListener("resize", syncProductToolsToggle);
 
 /* ---------- vẽ giao diện theo ngôn ngữ / render language ---------- */
+function renderArrivals(){
+  const vi = lang === "vi";
+  $("#arrivals").innerHTML = `
+    <div class="arrival-head">
+      <h2 id="arrivalName">${vi ? "Ứng dụng mới cập nhật" : "New arrivals"}</h2>
+      <div class="arrival-controls">
+        <span id="arrivalCount" aria-live="polite"></span>
+        <button type="button" aria-controls="arrivalTrack" aria-label="${vi ? "Ứng dụng trước" : "Previous app"}">‹</button>
+        <button type="button" aria-controls="arrivalTrack" aria-label="${vi ? "Ứng dụng tiếp theo" : "Next app"}">›</button>
+      </div>
+    </div>
+    <div id="arrivalTrack" role="group" aria-labelledby="arrivalName" tabindex="0"></div>`;
+  const track = $("#arrivalTrack");
+  const tints = {piano:"#542c78",chess:"#34532d",locket:"#644419",elsa:"#114b61",cake:"#632747",quizlet:"#292f78",crunchyroll:"#743310",gemini:"#233d73",duolingo:"#335b19"};
+  const featured = ["piano","chess","locket"];
+  const others = CONFIG.products.filter(p => p.badge.en === "New" && !featured.includes(p.icon)).reverse();
+  for (const icon of [...featured, ...others.map(p => p.icon)]) {
+    const index = CONFIG.products.findIndex(p => p.icon === icon);
+    if (index < 0) continue;
+    const item = CONFIG.products[index];
+    const card = document.createElement("article");
+    card.className = "arrival";
+    card.style.setProperty("--tint", tints[icon] || "#59431f");
+    const price = item.plans.map(p => p.label[lang].replace(/ · 12 (months|tháng)$/, "") + " " + money(p.price)).join(" · ");
+    const annual = item.plans.length > 1 && item.plans.every(p => / · 12 months$/.test(p.label.en));
+    const description = icon === "locket" ? item.desc[lang]
+      : icon === "piano" ? price + " · " + (vi ? "Tài khoản riêng" : "Private account")
+      : icon === "chess" ? price + (vi ? "/năm · Chính chủ" : "/year · Own account")
+      : price + (annual ? (vi ? "/năm" : "/year") : "") + " · " + trustLabels(item)[0][lang];
+    card.innerHTML = `
+      ${iconTile(icon)}<h3>${item.name[lang]}</h3><p>${description}</p>
+      <button class="pillbtn gold" type="button" aria-label="${t("order")} ${item.name[lang]}">${t("order")}</button>`;
+    card.querySelector("button").onclick = () => openOrder(index);
+    track.append(card);
+  }
+  const cards = [...track.children];
+  if (!cards.length) return;
+  const distance = i => cards[i].offsetLeft - cards[0].offsetLeft;
+  const last = () => Math.max(0, cards.length - Math.round(track.clientWidth / (cards[0].offsetWidth || 1)));
+  const current = () => Math.max(0, Math.min(last(), Math.round(track.scrollLeft / (cards.length > 1 ? distance(1) : 1))));
+  function update(){
+    const start = current();
+    const end = start + cards.length - last();
+    const range = end === start + 1 ? String(end) : (start + 1) + "–" + end;
+    $("#arrivalCount").textContent = range + " / " + cards.length;
+  }
+  function move(step){
+    const count = last() + 1;
+    const target = (current() + step + count) % count;
+    track.scrollTo({left:distance(target),behavior:reduceMotion ? "auto" : "smooth"});
+  }
+  $("#arrivals").querySelectorAll(".arrival-controls button").forEach((b,i) => b.onclick = () => move(i ? 1 : -1));
+  track.onkeydown = e => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      e.preventDefault();
+      move(e.key === "ArrowLeft" ? -1 : 1);
+    }
+  };
+  track.onscroll = update;
+  arrivalObserver?.disconnect();
+  if ("ResizeObserver" in window){
+    arrivalObserver = new ResizeObserver(update);
+    arrivalObserver.observe(track);
+  }
+  update();
+}
+let arrivalObserver;
 function renderLang(){
   document.documentElement.lang = lang === "en" ? "en-AU" : "vi";
   document.querySelectorAll("[data-t]").forEach(el => { el.innerHTML = t(el.dataset.t); });
@@ -2152,29 +2229,7 @@ function renderLang(){
   updateProductToolsToggle();
   $("#footText").textContent = "© " + new Date().getFullYear() + " " + CONFIG.shopName + " · " + CONFIG.footerText[lang];
   renderProductTools(); renderProducts(); renderOrderProcess(); renderBenefits(); renderConfidence(); renderPolicies(); renderFaq(); renderDiscountStrip();
-  const arrivals = $("#arrivals");
-  arrivals.innerHTML = `<h2 id="arrivalName">${lang === "vi" ? "Ứng dụng mới cập nhật" : "New arrivals"}</h2>`;
-  for (const icon of ["piano", "chess", "locket"]) {
-    const index = CONFIG.products.findIndex(p => p.icon === icon);
-    if (index < 0) continue;
-    const item = CONFIG.products[index];
-    const description = icon === "piano"
-      ? (lang === "vi"
-        ? `${money(item.plans[0].price)}/tháng hoặc ${money(item.plans[1].price)}/năm. Shop cấp tài khoản riêng, bảo hành trọn gói.`
-        : `${money(item.plans[0].price)}/month or ${money(item.plans[1].price)}/year. Private account provided with full warranty.`)
-      : icon === "chess"
-      ? item.plans.map(plan => plan.label[lang].split(" · ")[0] + " " + money(plan.price)).join(" · ")
-        + (lang === "vi" ? " mỗi năm. Chính chủ, bảo hành 12 tháng." : " per year. Own account, 12-month warranty.")
-      : item.desc[lang];
-    const card = document.createElement("article");
-    card.className = "arrival";
-    card.innerHTML = `
-      ${iconTile(icon)}
-      <div><h3>${item.name[lang]}</h3><p>${description}</p></div>
-      <button class="pillbtn gold" type="button" aria-label="${t("order")} ${item.name[lang]}">${t("order")}</button>`;
-    card.querySelector("button").onclick = () => openOrder(index);
-    arrivals.append(card);
-  }
+  renderArrivals();
   renderHeroStats(); renderMarquee(); renderTestimonials();
   observeReveals();
 }
@@ -2279,6 +2334,32 @@ function renderProductTools(){
   needs.innerHTML = NEED_FILTERS.map(f =>
     `<button class="need-chip ${productNeed === f.key ? "active" : ""}" type="button" data-need="${f.key}">${t(f.label)}</button>`).join("");
 }
+function termDeal(product, plan){
+  if (!plan.months) return null;
+  const base = product.plans.filter(p => p.tier === plan.tier && p.months < plan.months && plan.months % p.months === 0)
+    .sort((a,b) => a.months - b.months)[0];
+  if (!base) return null;
+  const count = plan.months / base.months;
+  const total = Math.round(base.price * count * 100) / 100;
+  const saved = Math.round((total - plan.price) * 100) / 100;
+  if (saved <= 0) return null;
+  return {base, count, total, saved, plan};
+}
+function termSummary(product){
+  const best = product.plans.map(p => termDeal(product,p)).filter(Boolean).sort((a,b) => b.saved - a.saved)[0];
+  if (!best) return "";
+  return `<span class="saving">${t("save")} ${money(best.saved)} · ${best.plan.label[lang]}</span>`;
+}
+function termDetail(product, plan){
+  const deal = termDeal(product, plan);
+  if (!deal) return "";
+  const {base,count,total,saved} = deal;
+  const vi = lang === "vi";
+  const comparison = vi ? `so với ${count} gói ${base.months} tháng` : `vs ${count} × ${base.months}-month plans`;
+  const rate = money(plan.price / plan.months);
+  return `<span class="term-saving">${t("save")} ${money(saved)} ${comparison} (${money(total)})</span>
+    <span class="term-rate">≈ ${vi ? rate.replace(".",",") + "/tháng" : rate + "/month"}</span>`;
+}
 function renderProducts(){
   const grid = $("#productGrid");
   grid.innerHTML = "";
@@ -2320,7 +2401,7 @@ function renderProducts(){
         <span class="per">${t("from")}</span><span class="price">${money(plan.price)}</span>
         ${hasCompare ? `<span class="oldprice">${money(plan.oldPrice)}</span>` : ""}
       </div>
-      <div class="card-price-meta">${hasCompare ? `<span class="saving">${t("save")} ${money(plan.oldPrice - plan.price)}</span>` : ""}</div>
+      <div class="card-price-meta">${hasCompare ? `<span class="saving">${t("save")} ${money(plan.oldPrice - plan.price)}</span>` : termSummary(p)}</div>
       <button class="pillbtn gold" data-i="${i}">${t("order")}</button>`;
     grid.appendChild(el);
   });
@@ -2428,8 +2509,49 @@ let copyToastTimer = null;
 // Annual YouTube bundles are no longer offered.
 const COMBO_DEALS = {};
 let accounts = 1;
-function openOrder(i){ accounts = 1; cur = CONFIG.products[i]; curPlan = 0; selectedCombo = ""; renderStep1(); overlay.classList.add("open"); document.body.style.overflow = "hidden"; }
-function closeModal(){ overlay.classList.remove("open"); document.body.style.overflow = ""; }
+const slugs = {piano:"simply-piano", quilbot:"quillbot"};
+const productHash = p => "#" + (slugs[p.icon] || p.icon);
+function linkedProduct(){
+  return CONFIG.products.findIndex(p => productHash(p) === location.hash.toLowerCase());
+}
+function openOrder(i, fromLink = false){
+  accounts = 1;
+  cur = CONFIG.products[i];
+  curPlan = 0;
+  selectedCombo = "";
+  if (!fromLink) history.pushState({storeOrder:true}, "", productHash(cur));
+  welcome.classList.remove("open");
+  renderStep1();
+  overlay.classList.add("open");
+  overlay.querySelector(".modal").scrollTop = 0;
+  document.body.style.overflow = "hidden";
+}
+function hideOrder(){
+  overlay.classList.remove("open");
+  document.body.style.overflow = "";
+}
+function closeModal(){
+  if (!overlay.classList.contains("open")) return;
+  hideOrder();
+  if (history.state?.storeOrder) history.back();
+  else if (linkedProduct() >= 0) history.replaceState(null,"",location.pathname + location.search);
+}
+function syncProductLink(){
+  const i = linkedProduct();
+  if (i >= 0) openOrder(i,true);
+  else if (overlay.classList.contains("open")) hideOrder();
+}
+window.addEventListener("hashchange",syncProductLink);
+async function copyProductLink(){
+  const url = location.origin + location.pathname + productHash(cur);
+  const button = $("#copyLink");
+  try {
+    await navigator.clipboard.writeText(url);
+    button.textContent = lang === "vi" ? "✓ Đã sao chép" : "✓ Link copied";
+  } catch {
+    window.prompt(lang === "vi" ? "Sao chép liên kết" : "Copy link",url);
+  }
+}
 $("#mClose").onclick = closeModal;
 overlay.addEventListener("click", e => { if (e.target === overlay) closeModal(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
@@ -2539,7 +2661,8 @@ function renderStep1(){
     ${orderProgress(1)}
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
       ${iconTile(cur.icon)}
-      <h3 id="mTitle" style="margin:0">${cur.name[lang]}</h3>
+      <div><h3 id="mTitle" style="margin:0">${cur.name[lang]}</h3>
+        <button type="button" id="copyLink"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l2-2"/></svg>${lang === "vi" ? "Sao chép liên kết" : "Copy link"}</button></div>
     </div>
     <p class="sub">${cur.desc[lang]}</p>
     <div class="modal-trust">${trustLabels(cur).map(tag => `<span class="trust-tag">${tag[lang]}</span>`).join("")}</div>
@@ -2554,7 +2677,7 @@ function renderStep1(){
     ${cur.plans.map((pl, idx) => `
       <label class="plan ${idx===curPlan?"sel":""} ${pl.bestValue ? "best-value" : ""}" data-idx="${idx}">
         <input type="radio" name="plan" ${idx===curPlan?"checked":""}>
-        <span><span class="pl-name">${pl.label[lang]}${pl.bestValue ? ` <span class="plan-value-badge">${t("bestValue")}</span>` : ""}</span>${pl.note[lang]?`<br><span class="pl-note">${pl.note[lang]}</span>`:""}</span>
+        <span><span class="pl-name">${pl.label[lang]}${pl.bestValue ? ` <span class="plan-value-badge">${t("bestValue")}</span>` : ""}</span>${pl.note[lang]?`<br><span class="pl-note">${pl.note[lang]}</span>`:""}${termDetail(cur,pl)}</span>
         <span class="pl-price">${money(pl.price)}${pl.oldPrice?`<br><span class="oldprice">${money(pl.oldPrice)}</span><br><span class="saving">${t("save")} ${money(pl.oldPrice-pl.price)}</span>`:""}</span>
       </label>
       ${idx === curPlan ? `<div id="comboMount">${comboHtml()}</div>` : ""}`).join("")}`}
@@ -2583,6 +2706,7 @@ function renderStep1(){
     };
     input.oninput();
   }
+  $("#copyLink").onclick = copyProductLink;
   $("#toStep2").onclick = renderStep2;
 }
 
@@ -2812,6 +2936,7 @@ backTop.addEventListener("click", () => window.scrollTo({ top:0, behavior:reduce
 renderLang();
 renderWelcomeText();
 syncProductToolsToggle();
+syncProductLink();
 
 const OFFER_DELAY_MS = 20000;
 const OFFER_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;

@@ -1164,6 +1164,34 @@ footer{padding:38px 0 108px;border-color:rgba(255,255,255,.09)}
 #addCart,.cart-secondary{margin-top:10px;border:1px solid #78603b;color:var(--gold);background:#241f18}
 #addCart:disabled{opacity:.45;cursor:not-allowed}
 .summary-row b,.tk-body{overflow-wrap:anywhere}
+.rewards{margin:14px 0 4px;padding:14px;background:linear-gradient(118deg,#302719,#1b1917 76%);border:1px solid #70562f;border-radius:13px}
+.rewards strong{display:block;color:#ffda8b;font-size:1rem}
+.rewards p{font-size:.86rem;margin:5px 0;line-height:1.45}
+.reward-track{position:relative;display:flex;margin:14px 0 4px}
+.reward-track:before,.reward-fill{content:"";position:absolute;top:8px;left:0;height:3px;border-radius:4px;background:#544631;width:87.5%}
+.reward-fill{background:var(--gold)}
+.reward-step{flex:1;text-align:center;position:relative;font-size:.76rem;color:#c9c1b6}
+.reward-step i{display:grid;place-items:center;margin:0 auto 5px;width:19px;height:19px;border-radius:50%;background:#28241d;border:2px solid #796442;font-style:normal;font-weight:900}
+.reward-step b{display:block;font-size:.91rem}
+.reward-step.earned{color:#ffda8b}
+.reward-step.earned i{background:#ffd47c;border-color:#ffe8b8;color:#281b06;box-shadow:0 0 10px #ffc95c66}
+.reward-step.next i{border-color:#ffd47c}
+.rewards small,.suggestions small{display:block;font-size:.76rem;color:#c3bdaf;line-height:1.4}
+.rewards small{margin-top:10px}
+@media(prefers-reduced-motion:no-preference){
+  .rewards.unlocked{animation:rewardGlow 1.2s ease-out}
+  .unlocked .reward-fill{transform-origin:left;animation:rewardFill .55s ease-out}
+  @keyframes rewardGlow{30%{box-shadow:0 0 22px #ffbc395c,inset 0 0 30px #ffbd4229;border-color:#ffdb87}}
+  @keyframes rewardFill{from{transform:scaleX(.35)}}
+}
+.suggestions{margin-top:18px;border-top:1px solid var(--line);padding-top:15px}
+.suggestion{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;margin-top:14px;font-size:.86rem}
+.suggestion .icon.brand{width:34px!important;height:34px!important;border-radius:8px!important}
+.suggestion button{border:1px solid #806333;border-radius:8px;background:#282216;color:#ffdb90;cursor:pointer;font:inherit;font-weight:700;min-height:40px;padding:6px 10px}
+.suggestion button:hover{background:#473719}
+.cart-discount{margin-top:7px}
+#overlay .summary-total b{white-space:normal;text-align:right;overflow-wrap:anywhere}
+@media(max-width:360px){.rewards{padding:11px 6px}.reward-step{font-size:.7rem}.suggestion{gap:7px}}
 </style>
 </head>
 <body>
@@ -1344,6 +1372,12 @@ footer{padding:38px 0 108px;border-color:rgba(255,255,255,.09)}
 const CONFIG = {
   shopName: "HAZELNUTTUNES",
   currency: "A$",             // tất cả giá trên trang là đô-la Úc (AUD)
+  cartOffers: [
+    {apps:2, minimum:30, save:3},
+    {apps:3, minimum:60, save:7},
+    {apps:4, minimum:100, save:15},
+    {apps:5, minimum:150, save:20}
+  ],
   discountPercent: 10,        // % giảm cho khách để lại email
 
   // LINK LIÊN HỆ — đổi thành link thật (change to your real links)
@@ -1964,7 +1998,7 @@ const CONFIG = {
     { q: { vi: "Bảo hành hoạt động thế nào?", en: "How does the warranty work?" },
       a: { vi: "Gói được bảo hành trong thời hạn sử dụng. Khi có lỗi, hãy gửi mã đơn cho nhân viên để được kiểm tra và xử lý theo phạm vi bảo hành.", en: "Warranty applies throughout the plan term. If an issue occurs, send your order code so our staff can check and resolve covered issues." } },
     { q: { vi: "Mua nhiều có được giảm giá không?", en: "Any discount for buying more?" },
-      a: { vi: "Hiện YouTube Premium có gói 1 tháng, 3 tháng và 6 tháng. Mã giảm 10% cho đơn đầu tiên sẽ xuất hiện sau khi bạn xem qua bảng giá; liên hệ shop nếu cần mua nhiều tài khoản.", en: "YouTube Premium currently offers 1-month, 3-month and 6-month plans. A 10% first-order offer appears after you browse the pricing; contact the shop if you need multiple accounts." } }
+      a: { vi: "Có. Mua 2 app từ A$30 giảm A$3, 3 app từ A$60 giảm A$7, 4 app từ A$100 giảm A$15, 5 app trở lên từ A$150 giảm A$20. Giỏ hàng tính theo số app khác nhau và tổng trước giảm giá. Bạn được hưởng ưu đãi cao nhất đủ điều kiện, kể cả mã 10% nếu có. Các ưu đãi này không cộng dồn.", en: "Yes. Save A$3 on 2 apps from A$30, A$7 on 3 from A$60, A$15 on 4 from A$100 or A$20 on 5 or more from A$150. We count distinct apps and use the subtotal before discounts. The best eligible offer applies automatically, including your 10% code if available. These offers do not stack." } }
   ]
 };
 /* ##############################################################
@@ -2015,13 +2049,13 @@ const T = {
     msgFb:"Nhắn qua Facebook Messenger", msgWhatsapp:"Nhắn qua WhatsApp", msgZalo:"Nhắn qua Zalo", msgPage:"Xem Facebook Page",
     finalHint:'Sao chép nội dung, mở Messenger, WhatsApp hoặc Zalo, sau đó dán và gửi cho nhân viên.<br>Shop nâng cấp trước; bạn kiểm tra rồi mới thanh toán.',
     mProduct:"Sản phẩm", mName:"Họ tên", mPhone:"SĐT", mNote:"Ghi chú", mCode:"Mã đơn", mDiscount:"Mã giảm giá",
-    discountStrip:"Mã giảm {p}% của bạn: {c} · Tự động áp dụng khi đặt hàng",
+    discountStrip:"Mã giảm {p}% của bạn: {c} · Tự chọn ưu đãi tốt hơn giữa mã và combo",
     discountApplied:"Đã áp dụng giảm {p}%",
     welcomeTitle:"Ưu đãi cho đơn đầu tiên", welcomeSub:"Nhận mã giảm giá sau khi bạn đã xem qua bảng giá.",
     wOffer:"Để lại email để nhận mã <b>giảm {p}%</b> cho đơn đầu tiên.",
     wGet:"Nhận mã giảm {p}%", wSkip:"Bỏ qua, vào xem trang trước",
     wErr:"Email chưa đúng, bạn kiểm tra lại nhé.",
-    wGiftLabel:"Mã giảm giá của bạn:", wGiftNote:"Mã sẽ tự động áp dụng khi bạn đặt hàng trên trang.",
+    wGiftLabel:"Mã giảm giá của bạn:", wGiftNote:"Mã và combo không cộng dồn. Shop tự áp dụng mức giảm cao hơn.",
     wEnter:"Quay lại trang"
   },
   en: {
@@ -2064,13 +2098,13 @@ const T = {
     msgFb:"Message us on Messenger", msgWhatsapp:"Message us on WhatsApp", msgZalo:"Message us on Zalo", msgPage:"View Facebook Page",
     finalHint:'Copy the message, open Messenger, WhatsApp or Zalo, then paste and send it to our staff.<br>We upgrade first; you check before paying.',
     mProduct:"Product", mName:"Name", mPhone:"Phone", mNote:"Note", mCode:"Order code", mDiscount:"Discount code",
-    discountStrip:"Your {p}% discount code: {c} · Applied automatically at checkout",
+    discountStrip:"Your {p}% discount code: {c} · Best of code or bundle applied automatically",
     discountApplied:"{p}% discount applied",
     welcomeTitle:"First-order offer", welcomeSub:"Get a discount code after browsing the pricing.",
     wOffer:"Leave your email to receive a <b>{p}% discount</b> code for your first order.",
     wGet:"Get my {p}% off code", wSkip:"Skip, browse the site first",
     wErr:"That email doesn't look right — please check it.",
-    wGiftLabel:"Your discount code:", wGiftNote:"It will be applied automatically when you order.",
+    wGiftLabel:"Your discount code:", wGiftNote:"We automatically apply the better of your code and the bundle offer. Discounts do not stack.",
     wEnter:"Return to the site"
   }
 };
@@ -2691,13 +2725,17 @@ function saveCart(){
   updateCartBadge();
 }
 function addToCart(){
-  const item = {icon:cur.icon, plan:cur.plans[curPlan].label.en, qty:accounts};
+  putInCart(cur,cur.plans[curPlan],accounts);
+}
+function putInCart(product,plan,qty){
+  const previous = orderTotal(cartLines()).bundle;
+  const item = {icon:product.icon, plan:plan.label.en, qty};
   const i = cart.findIndex(row => row.icon === item.icon);
   if (i < 0) cart.push(item);
   else cart[i] = item;
   saveCart();
   history.replaceState(history.state, "", "#cart");
-  showCart();
+  showCart(previous);
 }
 function cartLines(){
   return cart.map(row => {
@@ -2708,13 +2746,73 @@ function cartLines(){
 }
 function orderTotal(lines){
   const total = lines.reduce((sum,item) => sum + item.total,0);
-  const due = discountCode ? +(total * (100 - CONFIG.discountPercent) / 100).toFixed(2) : total;
-  return {total,due};
+  const count = new Set(lines.map(item => item.icon)).size;
+  const earned = CONFIG.cartOffers.filter(tier => count >= tier.apps && total >= tier.minimum);
+  const bundle = earned.at(-1)?.save || 0;
+  const email = discountCode ? +(total * CONFIG.discountPercent / 100).toFixed(2) : 0;
+  const saving = Math.max(bundle,email);
+  const useBundle = bundle > 0 && bundle >= email;
+  const label = useBundle ? "Combo" : t("discountApplied").replace("{p}",CONFIG.discountPercent);
+  const id = useBundle ? "COMBO-" + bundle : discountCode;
+  return {total,count,bundle,email,earned:earned.length,saving,useBundle,label,id,due:+(total-saving).toFixed(2)};
 }
 function totalHtml(lines){
-  const {total,due} = orderTotal(lines);
-  return `<div class="cart-total"><span>${t("totalDue")}</span><b>${money(due)}</b></div>
-    ${discountCode ? `<div class="cart-discount">${money(total)} · ${t("discountApplied").replace("{p}",CONFIG.discountPercent)} (−${money(+(total-due).toFixed(2))})</div>` : ""}`;
+  const {total,due,saving,label} = orderTotal(lines);
+  return `${saving ? `<div class="cart-discount">${tr("Tạm tính","Subtotal")} ${money(total)} · ${label} (−${money(saving)})</div>` : ""}
+    <div class="cart-total"><span>${t("totalDue")}</span><b>${money(due)}</b></div>`;
+}
+function rewardsHtml(lines,previous){
+  const {total,count,bundle,email,earned,useBundle} = orderTotal(lines);
+  const tiers = CONFIG.cartOffers;
+  const next = tiers[earned];
+  let progress = 1;
+  let hint = tr("Bạn đã đạt mốc combo cao nhất.","You've reached the highest bundle tier.");
+  if (next){
+    const apps = Math.max(0,next.apps-count);
+    const amount = Math.max(0,next.minimum-total);
+    const need = [];
+    if (apps) need.push(tr(apps+" app khác",apps+" more app"+(apps===1?"":"s")));
+    if (amount) need.push(tr(money(amount)+" vào tổng đơn",money(amount)+" in spend"));
+    hint = tr("Cần thêm "+need.join(" và ")+" để mở mốc giảm "+money(next.save)+".",
+      "Add "+need.join(" and ")+" to unlock "+money(next.save)+" off.");
+    const prior = tiers[earned-1] || {apps:0,minimum:0};
+    const fraction = Math.min((count-prior.apps)/(next.apps-prior.apps),(total-prior.minimum)/(next.minimum-prior.minimum));
+    progress = ((earned ? earned-.5 : 0) + fraction*(earned ? 1 : .5))/(tiers.length-.5);
+  }
+  const title = bundle ? tr("✦ Đã mở khóa combo giảm ","✦ Bundle unlocked · Save ")+money(bundle)
+    : tr("✦ Mua nhiều app, giảm đến ","✦ Bundle apps and save up to ")+money(tiers.at(-1).save);
+  const policy = email && !useBundle ? tr("Đang dùng mã "+CONFIG.discountPercent+"% vì giảm nhiều hơn. Không cộng dồn.","Your "+CONFIG.discountPercent+"% code saves more. Offers do not stack.")
+    : tr("Mỗi app chỉ tính một lần. Tự chọn ưu đãi tốt nhất, không cộng dồn.","Each app counts once. The best offer applies automatically. No stacking.");
+  return `<div class="rewards ${bundle > previous ? "unlocked" : ""}" role="status">
+    <strong>${title}</strong><p>${hint}</p>
+    <div class="reward-track"><div class="reward-fill" style="width:${progress*87.5}%"></div>
+      ${tiers.map((tier,i)=>`<div class="reward-step ${i<earned?"earned":i===earned?"next":""}">
+        <i aria-hidden="true">${i<earned?"✓":""}</i><b>−${money(tier.save)}</b>
+        ${tier.apps}+ ${tr("app","apps")}<br>${money(tier.minimum)}+</div>`).join("")}
+    </div><small>${policy}</small></div>`;
+}
+const pairings = {
+  youtube:["spotify","netflix"], spotify:["youtube","piano"], netflix:["youtube","spotify"],
+  piano:["spotify","chess"], chess:["piano","duolingo"], duolingo:["elsa","cake","quizlet"],
+  elsa:["cake","duolingo"], cake:["elsa","quizlet"], quizlet:["duolingo","grammarly"],
+  chatgpt:["gemini","grammarly","office365"], gemini:["chatgpt","office365"],
+  office365:["grammarly","chatgpt"], grammarly:["quilbot","chatgpt"], quilbot:["grammarly","gemini"],
+  capcut:["meitu","locket"], meitu:["capcut","locket"], locket:["meitu","capcut"],
+  discord:["crunchyroll","spotify"], crunchyroll:["netflix","discord"], tinder:["bumble","meitu"], bumble:["tinder","meitu"]
+};
+function suggestionsHtml(lines){
+  const chosen = new Set(lines.map(item=>item.icon));
+  const candidates = [...lines].reverse().flatMap(item=>pairings[item.icon] || []);
+  const icons = [...new Set([...candidates,"youtube","spotify","chatgpt",...CONFIG.products.map(p=>p.icon)])];
+  const products = icons.filter(icon=>!chosen.has(icon)).map(icon=>CONFIG.products.find(p=>p.icon===icon)).filter(Boolean).slice(0,3);
+  if (!products.length) return "";
+  return `<div class="suggestions"><b>${tr("Gợi ý mua kèm","You might also like")}</b>
+    ${products.map(p=>{
+      const plan = cheapestPlan(p);
+      return `<div class="suggestion">${iconTile(p.icon)}<div>${p.name[lang]}
+        <small>${plan.label[lang]} · ${money(plan.price)}</small></div>
+        <button type="button" data-pair="${p.icon}" aria-label="${tr("Thêm","Add")} ${p.name[lang]}">+ ${tr("Thêm","Add")}</button></div>`;
+    }).join("")}</div>`;
 }
 function lineHtml(lines, editable = false){
   return lines.map(item => `<div class="cart-line">
@@ -2725,18 +2823,24 @@ function lineHtml(lines, editable = false){
     </div><strong>${money(item.total)}</strong></div>`).join("");
 }
 function modalTop(){ overlay.querySelector(".modal").scrollTop = 0; }
-function showCart(){
+function showCart(previous = Infinity){
   welcome.classList.remove("open");
   overlay.classList.add("open");
   document.body.style.overflow = "hidden";
   const lines = cartLines();
   mBody.innerHTML = `<h3 id="mTitle">${tr("Giỏ hàng","Your cart")} (${lines.length})</h3>
-    ${lines.length ? `<p class="sub">${tr("Một đơn cho tất cả ứng dụng bạn chọn.","One order for all your apps.")}</p>
+    ${rewardsHtml(lines,previous)}
+    ${lines.length ? `
       ${lineHtml(lines,true)}${totalHtml(lines)}
       <button class="pillbtn gold wide" id="checkout">${tr("Tiếp tục đặt hàng","Checkout")}</button>`
       : `<p class="sub">${tr("Giỏ hàng đang trống. Chọn ứng dụng và thêm gói bạn thích.","Your cart is empty. Choose an app and add a plan.")}</p>`}
+    ${lines.length ? suggestionsHtml(lines) : ""}
     ${lastReceipt ? `<button class="cart-link" id="lastReceipt">${tr("Xem lại phiếu","View last order")} · ${lastReceipt.code}</button>` : ""}
     <button class="pillbtn wide cart-secondary" id="keepShopping">${tr("Chọn thêm ứng dụng","Browse apps")}</button>`;
+  mBody.querySelectorAll("[data-pair]").forEach(button => button.onclick = () => {
+    const product = CONFIG.products.find(p=>p.icon===button.dataset.pair);
+    putInCart(product,cheapestPlan(product),1);
+  });
   modalTop();
   mBody.querySelectorAll("[data-remove]").forEach(button => button.onclick = () => {
     cart = cart.filter(row => row.icon !== button.dataset.remove);
@@ -2810,7 +2914,8 @@ function renderStep1(){
       ${idx === curPlan ? `<div id="comboMount">${comboHtml()}</div>` : ""}`).join("")}`}
     <div class="note-box">${t("payLater")}</div>
     <button class="pillbtn gold wide" id="toStep2">${tr("Mua ngay gói này","Buy this plan now")}</button>
-    <button class="pillbtn wide" id="addCart">${cart.some(row => row.icon === cur.icon) ? tr("Cập nhật giỏ hàng","Update cart") : tr("+ Thêm vào giỏ hàng","+ Add to cart")}</button>`;
+    <button class="pillbtn wide" id="addCart">${cart.some(row => row.icon === cur.icon) ? tr("Cập nhật giỏ hàng","Update cart") : tr("+ Thêm vào giỏ hàng","+ Add to cart")}</button>
+    <p class="mini">${tr("Mua từ 2 app khác nhau với đơn từ A$30 để nhận ưu đãi combo đến A$20.","Bundle 2 or more different apps from A$30 and save up to A$20.")}</p>`;
   mBody.querySelectorAll(".plan").forEach(pl => pl.addEventListener("click", () => {
     mBody.querySelectorAll(".plan").forEach(x => x.classList.remove("sel"));
     pl.classList.add("sel"); pl.querySelector("input").checked = true;
@@ -2911,19 +3016,19 @@ function sendToSheet(payload){
 
 function renderStep3(name, phone, note, lines, fromCart){
   const code = makeCode(CONFIG.invoicePrefix);
-  const hasDisc = !!discountCode;
-  const {total,due:finalPrice} = orderTotal(lines);
+  const {total,due:finalPrice,saving,label,id} = orderTotal(lines);
+  const hasDisc = saving > 0;
   const multi = lines.length > 1;
   const products = lines.map(item => item.sheetProduct).join(" + ");
   const plans = multi ? lines.map(item => item.summary + " (" + money(item.total) + ")").join(" | ") : lines[0].sheetPlan;
   const itemText = lines.map((item,i) => (multi ? (i+1) + ". " : "") + item.summary + " (" + money(item.total) + ")").join("\n");
   const priceLine = hasDisc
-    ? `${money(finalPrice)} <span class="oldprice">${money(total)}</span> · ${t("discountApplied").replace("{p}", CONFIG.discountPercent)}`
+    ? `${money(finalPrice)} <span class="oldprice">${money(total)}</span>`
     : money(total);
   const msg =
 `${t("mCode")}: ${code}
 ${t("mProduct")}:
-${itemText}${hasDisc ? `\n${t("mDiscount")}: ${discountCode} (-${CONFIG.discountPercent}%)` : ""}
+${itemText}${hasDisc ? `\n${t("mDiscount")}: ${id} · ${label} (−${money(saving)})` : ""}
 ${t("totalDue")}: ${money(finalPrice)}
 ${t("mName")}: ${name}
 ${t("mPhone")}: ${phone}${note ? `\n${t("mNote")}: ${note}` : ""}`;
@@ -2937,7 +3042,7 @@ ${t("mPhone")}: ${phone}${note ? `\n${t("mNote")}: ${note}` : ""}`;
     name,
     phone,
     note,
-    discount: hasDisc ? discountCode : "",
+    discount: hasDisc ? id : "",
     date: melbourneTimestamp()
   });
 
@@ -2955,7 +3060,7 @@ ${t("mPhone")}: ${phone}${note ? `\n${t("mNote")}: ${note}` : ""}`;
         <div class="tk-code">${code}</div>
         <div class="tk-body">
           ${lines.map(item => `<span><b>${item.productLabel}</b> · ${item.planLabel} · ${money(item.total)}</span>`).join("")}
-          ${hasDisc ? `<span>${t("mDiscount")}: <b>${escapeHtml(discountCode)}</b></span>` : ""}
+          ${hasDisc ? `<span>${t("mDiscount")}: <b>${escapeHtml(id)}</b> · ${label} (−${money(saving)})</span>` : ""}
         </div>
       </div>
       <div class="summary-lines">

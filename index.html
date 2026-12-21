@@ -1147,6 +1147,23 @@ footer{padding:38px 0 108px;border-color:rgba(255,255,255,.09)}
 @media(max-width:720px){
   #productGrid button{scroll-margin-bottom:110px;}
 }
+#cartNav{display:flex;align-items:center;gap:5px;padding:6px 9px;min-height:38px;color:var(--gold);background:#262118;border:1px solid #645131;border-radius:8px;cursor:pointer}
+#cartCount{font-size:13px;font-weight:800}
+@media(max-width:700px){.topbar .navtext,.nav-search-text{display:none}}
+@media(max-width:410px){.topbar .wrap{gap:4px;padding-inline:10px}.topbar nav{gap:5px}#cartNav{padding:6px}}
+@media(max-width:365px){.faq-nav{display:none}}
+.cart-line{display:grid;grid-template-columns:40px 1fr auto;align-items:start;gap:10px;padding:16px 0;border-bottom:1px solid var(--line);font-size:.94rem}
+.cart-line .icon.brand{width:40px!important;height:40px!important;border-radius:9px!important}
+.cart-line small{display:block;color:var(--muted);margin:4px 0;line-height:1.45}
+.cart-link{color:var(--gold);font:inherit;font-size:.85rem;background:none;border:none;cursor:pointer;padding:7px 12px 7px 0}
+.cart-link.remove{color:var(--muted)}
+.cart-link:hover{text-decoration:underline}
+.cart-total{margin:16px 0 4px;display:flex;justify-content:space-between;align-items:center;font-size:1.05rem}
+.cart-total b,.cart-line strong{color:var(--gold)}
+.cart-discount{color:var(--ok);font-size:.86rem}
+#addCart,.cart-secondary{margin-top:10px;border:1px solid #78603b;color:var(--gold);background:#241f18}
+#addCart:disabled{opacity:.45;cursor:not-allowed}
+.summary-row b,.tk-body{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -1157,6 +1174,7 @@ footer{padding:38px 0 108px;border-color:rgba(255,255,255,.09)}
     <span class="brand"><img id="logoTop" alt="Logo HAZELNUTTUNES"><span class="navtext">HAZELNUTTUNES</span></span>
     <nav>
       <a class="pillbtn faq-nav" href="#faq">FAQ</a>
+      <button type="button" id="cartNav" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l3 13h11l3-9H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span id="cartCount" aria-live="polite">0</span></button>
       <button class="nav-search-btn" id="navSearch" type="button" aria-label="Search apps"><span class="nav-search-icon" aria-hidden="true"></span><span class="nav-search-text">Search</span></button>
 	      <button class="langbtn" id="langToggle" type="button" aria-label="Chuyển sang tiếng Việt"><span class="lang-flag" aria-hidden="true">🇻🇳</span><span class="lang-code">VI</span></button>
       <a class="pillbtn gold" id="zaloTop" href="#" target="_blank" rel="noopener">Zalo</a>
@@ -2213,6 +2231,7 @@ function renderArrivals(){
 }
 let arrivalObserver;
 function renderLang(){
+  updateCartBadge();
   document.documentElement.lang = lang === "en" ? "en-AU" : "vi";
   document.querySelectorAll("[data-t]").forEach(el => { el.innerHTML = t(el.dataset.t); });
   $("#heroTitle").innerHTML = t("heroTitle");
@@ -2515,9 +2534,10 @@ function linkedProduct(){
   return CONFIG.products.findIndex(p => productHash(p) === location.hash.toLowerCase());
 }
 function openOrder(i, fromLink = false){
-  accounts = 1;
   cur = CONFIG.products[i];
-  curPlan = 0;
+  const selected = cart.find(row => row.icon === cur.icon);
+  accounts = selected?.qty || 1;
+  curPlan = selected ? cur.plans.findIndex(p => p.label.en === selected.plan) : 0;
   selectedCombo = "";
   if (!fromLink) history.pushState({storeOrder:true}, "", productHash(cur));
   welcome.classList.remove("open");
@@ -2534,11 +2554,12 @@ function closeModal(){
   if (!overlay.classList.contains("open")) return;
   hideOrder();
   if (history.state?.storeOrder) history.back();
-  else if (linkedProduct() >= 0) history.replaceState(null,"",location.pathname + location.search);
+  else if (linkedProduct() >= 0 || location.hash === "#cart") history.replaceState(null,"",location.pathname + location.search);
 }
 function syncProductLink(){
   const i = linkedProduct();
-  if (i >= 0) openOrder(i,true);
+  if (location.hash === "#cart") showCart();
+  else if (i >= 0) openOrder(i,true);
   else if (overlay.classList.contains("open")) hideOrder();
 }
 window.addEventListener("hashchange",syncProductLink);
@@ -2610,13 +2631,13 @@ function bindComboEvents(){
     }
   }));
 }
-function orderPricing(plan){
+function orderPricing(plan, product = cur, qty = accounts){
   if (plan.groupPrice) {
-    const unit = accounts >= 2 ? plan.groupPrice : plan.price;
-    const count = lang === "vi" ? "tài khoản" : accounts === 1 ? "account" : "accounts";
-    const planLabel = `${plan.label[lang]} · ${accounts} ${count} × ${money(unit)}`;
-    const productLabel = cur.name[lang];
-    return { total:accounts*unit, original:accounts*plan.price, productLabel, planLabel,
+    const unit = qty >= 2 ? plan.groupPrice : plan.price;
+    const count = lang === "vi" ? "tài khoản" : qty === 1 ? "account" : "accounts";
+    const planLabel = `${plan.label[lang]} · ${qty} ${count} × ${money(unit)}`;
+    const productLabel = product.name[lang];
+    return { total:qty*unit, original:qty*plan.price, productLabel, planLabel,
       summary:`${productLabel} · ${planLabel}`, sheetProduct:productLabel, sheetPlan:planLabel };
   }
   const deal = selectedCombo ? COMBO_DEALS[selectedCombo] : null;
@@ -2624,9 +2645,9 @@ function orderPricing(plan){
     total: plan.price,
     original: plan.price,
     planLabel: plan.label[lang],
-    productLabel: cur.name[lang],
-    summary: `${cur.name[lang]} · ${plan.label[lang]}`,
-    sheetProduct: cur.name[lang],
+    productLabel: product.name[lang],
+    summary: `${product.name[lang]} · ${plan.label[lang]}`,
+    sheetProduct: product.name[lang],
     sheetPlan: plan.label[lang]
   };
   const total = deal.items.reduce((sum, item) => sum + item.price, 0);
@@ -2642,6 +2663,112 @@ function orderPricing(plan){
   };
 }
 
+const tr = (vi,en) => lang === "vi" ? vi : en;
+const cartKey = "hzn_cart_v1";
+function readCart(){
+  try {
+    const rows = JSON.parse(store.get(cartKey));
+    if (!Array.isArray(rows)) return [];
+    const seen = new Set();
+    return rows.filter(row => {
+      const product = CONFIG.products.find(p => p.icon === row?.icon);
+      const plan = product?.plans.find(p => p.label.en === row.plan);
+      if (!plan || seen.has(row.icon) || !Number.isSafeInteger(row.qty) || row.qty < 1 ||
+          (!plan.groupPrice && row.qty !== 1) || !Number.isSafeInteger(row.qty * plan.price)) return false;
+      seen.add(row.icon);
+      return true;
+    });
+  } catch { return []; }
+}
+let cart = readCart();
+let lastReceipt = null;
+function updateCartBadge(){
+  $("#cartCount").textContent = cart.length;
+  $("#cartNav").ariaLabel = tr("Giỏ hàng","Cart") + " (" + cart.length + ")";
+}
+function saveCart(){
+  store.set(cartKey, JSON.stringify(cart));
+  updateCartBadge();
+}
+function addToCart(){
+  const item = {icon:cur.icon, plan:cur.plans[curPlan].label.en, qty:accounts};
+  const i = cart.findIndex(row => row.icon === item.icon);
+  if (i < 0) cart.push(item);
+  else cart[i] = item;
+  saveCart();
+  history.replaceState(history.state, "", "#cart");
+  showCart();
+}
+function cartLines(){
+  return cart.map(row => {
+    const product = CONFIG.products.find(p => p.icon === row.icon);
+    const plan = product.plans.find(p => p.label.en === row.plan);
+    return {icon:row.icon,...orderPricing(plan,product,row.qty)};
+  });
+}
+function orderTotal(lines){
+  const total = lines.reduce((sum,item) => sum + item.total,0);
+  const due = discountCode ? +(total * (100 - CONFIG.discountPercent) / 100).toFixed(2) : total;
+  return {total,due};
+}
+function totalHtml(lines){
+  const {total,due} = orderTotal(lines);
+  return `<div class="cart-total"><span>${t("totalDue")}</span><b>${money(due)}</b></div>
+    ${discountCode ? `<div class="cart-discount">${money(total)} · ${t("discountApplied").replace("{p}",CONFIG.discountPercent)} (−${money(+(total-due).toFixed(2))})</div>` : ""}`;
+}
+function lineHtml(lines, editable = false){
+  return lines.map(item => `<div class="cart-line">
+    ${iconTile(item.icon)}
+    <div><b>${item.productLabel}</b><small>${item.planLabel}</small>
+      ${editable ? `<button class="cart-link" data-edit="${item.icon}">${tr("Đổi gói","Edit plan")}</button>
+        <button class="cart-link remove" data-remove="${item.icon}">${tr("Xóa","Remove")}</button>` : ""}
+    </div><strong>${money(item.total)}</strong></div>`).join("");
+}
+function modalTop(){ overlay.querySelector(".modal").scrollTop = 0; }
+function showCart(){
+  welcome.classList.remove("open");
+  overlay.classList.add("open");
+  document.body.style.overflow = "hidden";
+  const lines = cartLines();
+  mBody.innerHTML = `<h3 id="mTitle">${tr("Giỏ hàng","Your cart")} (${lines.length})</h3>
+    ${lines.length ? `<p class="sub">${tr("Một đơn cho tất cả ứng dụng bạn chọn.","One order for all your apps.")}</p>
+      ${lineHtml(lines,true)}${totalHtml(lines)}
+      <button class="pillbtn gold wide" id="checkout">${tr("Tiếp tục đặt hàng","Checkout")}</button>`
+      : `<p class="sub">${tr("Giỏ hàng đang trống. Chọn ứng dụng và thêm gói bạn thích.","Your cart is empty. Choose an app and add a plan.")}</p>`}
+    ${lastReceipt ? `<button class="cart-link" id="lastReceipt">${tr("Xem lại phiếu","View last order")} · ${lastReceipt.code}</button>` : ""}
+    <button class="pillbtn wide cart-secondary" id="keepShopping">${tr("Chọn thêm ứng dụng","Browse apps")}</button>`;
+  modalTop();
+  mBody.querySelectorAll("[data-remove]").forEach(button => button.onclick = () => {
+    cart = cart.filter(row => row.icon !== button.dataset.remove);
+    saveCart();
+    showCart();
+  });
+  mBody.querySelectorAll("[data-edit]").forEach(button => button.onclick = () => {
+    const index = CONFIG.products.findIndex(p => p.icon === button.dataset.edit);
+    history.replaceState(history.state,"",productHash(CONFIG.products[index]));
+    openOrder(index,true);
+  });
+  if (lastReceipt) $("#lastReceipt").onclick = () => {
+    mBody.innerHTML = lastReceipt.html;
+    bindReceiptCopy(lastReceipt.msg);
+    modalTop();
+  };
+  $("#keepShopping").onclick = () => {
+    hideOrder();
+    history.replaceState(null,"","#sanpham");
+    $("#sanpham").scrollIntoView({behavior:reduceMotion ? "auto" : "smooth"});
+  };
+  if (lines.length) $("#checkout").onclick = () => renderStep2(lines,true);
+}
+$("#cartNav").onclick = () => {
+  history.pushState({storeOrder:true},"","#cart");
+  showCart();
+};
+function escapeHtml(value){
+  const node = document.createElement("span");
+  node.textContent = value;
+  return node.innerHTML;
+}
 function orderProgress(step){
   const labels = [t("progressPlan"), t("progressInfo"), t("progressSend")];
   return `<div class="order-progress" aria-label="${t("progressLabel")}">
@@ -2682,7 +2809,8 @@ function renderStep1(){
       </label>
       ${idx === curPlan ? `<div id="comboMount">${comboHtml()}</div>` : ""}`).join("")}`}
     <div class="note-box">${t("payLater")}</div>
-    <button class="pillbtn gold wide" id="toStep2">${t("cont")}</button>`;
+    <button class="pillbtn gold wide" id="toStep2">${tr("Mua ngay gói này","Buy this plan now")}</button>
+    <button class="pillbtn wide" id="addCart">${cart.some(row => row.icon === cur.icon) ? tr("Cập nhật giỏ hàng","Update cart") : tr("+ Thêm vào giỏ hàng","+ Add to cart")}</button>`;
   mBody.querySelectorAll(".plan").forEach(pl => pl.addEventListener("click", () => {
     mBody.querySelectorAll(".plan").forEach(x => x.classList.remove("sel"));
     pl.classList.add("sel"); pl.querySelector("input").checked = true;
@@ -2695,7 +2823,7 @@ function renderStep1(){
   if (input) {
     input.oninput = () => {
       const valid = input.validity.valid && Number.isSafeInteger(input.valueAsNumber * cur.plans[0].price);
-      $("#toStep2").disabled = !valid;
+      $("#toStep2").disabled = $("#addCart").disabled = !valid;
       if (!valid) {
         $("#accountTotal").textContent = lang==="vi" ? "Nhập số nguyên từ 1 trở lên." : "Enter a whole number of at least 1.";
         return;
@@ -2707,16 +2835,16 @@ function renderStep1(){
     input.oninput();
   }
   $("#copyLink").onclick = copyProductLink;
-  $("#toStep2").onclick = renderStep2;
+  $("#addCart").onclick = addToCart;
+  $("#toStep2").onclick = () => renderStep2([{icon:cur.icon,...orderPricing(cur.plans[curPlan])}],false);
 }
 
-function renderStep2(){
-  const pl = cur.plans[curPlan];
-  const pricing = orderPricing(pl);
+function renderStep2(lines, fromCart){
   mBody.innerHTML = `
     ${orderProgress(2)}
     <h3 id="mTitle">${t("yourInfo")}</h3>
-    <p class="sub">${pricing.summary} · <b style="color:var(--gold)">${money(pricing.total)}</b>${pricing.original > pricing.total ? ` <span class="oldprice">${money(pricing.original)}</span>` : ""}</p>
+    <button class="cart-link" id="editOrder">← ${fromCart ? tr("Quay lại giỏ hàng","Back to cart") : t("choosePlan")}</button>
+    ${lineHtml(lines)}${totalHtml(lines)}
     <label for="fName">${t("fullName")}</label>
     <input class="field" id="fName" placeholder="${t("namePh")}" autocomplete="name">
     <p class="err" id="eName">${t("errName")}</p>
@@ -2727,6 +2855,11 @@ function renderStep2(){
     <input class="field" id="fNote" placeholder="${t("notePh")}">
     <button class="pillbtn gold wide" id="makeInvoice">${t("getCode")}</button>
     <p class="mini">${t("privacy")}</p>`;
+  modalTop();
+  $("#editOrder").onclick = () => {
+    if (fromCart) showCart();
+    else { renderStep1(); modalTop(); }
+  };
   $("#makeInvoice").onclick = () => {
     const name = $("#fName").value.trim();
     const phone = $("#fPhone").value.replace(/[\s.-]/g, "");
@@ -2734,7 +2867,10 @@ function renderStep2(){
     $("#eName").style.display = name ? "none" : "block"; if (!name) ok = false;
     const okPhone = /^\+?\d{9,11}$/.test(phone);
     $("#ePhone").style.display = okPhone ? "none" : "block"; if (!okPhone) ok = false;
-    if (ok) renderStep3(name, phone, $("#fNote").value.trim());
+    if (ok) {
+      $("#makeInvoice").disabled = true;
+      renderStep3(name, phone, $("#fNote").value.trim(),lines,fromCart);
+    }
   };
 }
 
@@ -2773,26 +2909,30 @@ function sendToSheet(payload){
   }).catch(() => {});
 }
 
-function renderStep3(name, phone, note){
-  const pl = cur.plans[curPlan];
-  const pricing = orderPricing(pl);
+function renderStep3(name, phone, note, lines, fromCart){
   const code = makeCode(CONFIG.invoicePrefix);
   const hasDisc = !!discountCode;
-  const finalPrice = hasDisc ? +(pricing.total * (100 - CONFIG.discountPercent) / 100).toFixed(2) : pricing.total;
+  const {total,due:finalPrice} = orderTotal(lines);
+  const multi = lines.length > 1;
+  const products = lines.map(item => item.sheetProduct).join(" + ");
+  const plans = multi ? lines.map(item => item.summary + " (" + money(item.total) + ")").join(" | ") : lines[0].sheetPlan;
+  const itemText = lines.map((item,i) => (multi ? (i+1) + ". " : "") + item.summary + " (" + money(item.total) + ")").join("\n");
   const priceLine = hasDisc
-    ? `${money(finalPrice)} <span class="oldprice">${money(pricing.total)}</span> · ${t("discountApplied").replace("{p}", CONFIG.discountPercent)}`
-    : `${money(pricing.total)}${pricing.original > pricing.total ? ` <span class="oldprice">${money(pricing.original)}</span>` : ""}`;
+    ? `${money(finalPrice)} <span class="oldprice">${money(total)}</span> · ${t("discountApplied").replace("{p}", CONFIG.discountPercent)}`
+    : money(total);
   const msg =
 `${t("mCode")}: ${code}
-${t("mProduct")}: ${pricing.productLabel} — ${pricing.planLabel} (${money(finalPrice)})${hasDisc ? `\n${t("mDiscount")}: ${discountCode} (-${CONFIG.discountPercent}%)` : ""}
+${t("mProduct")}:
+${itemText}${hasDisc ? `\n${t("mDiscount")}: ${discountCode} (-${CONFIG.discountPercent}%)` : ""}
+${t("totalDue")}: ${money(finalPrice)}
 ${t("mName")}: ${name}
 ${t("mPhone")}: ${phone}${note ? `\n${t("mNote")}: ${note}` : ""}`;
 
   sendToSheet({
     type: "order",
     code,
-    product: pricing.sheetProduct,
-    plan: pricing.sheetPlan,
+    product: products,
+    plan: plans,
     price: money(finalPrice),
     name,
     phone,
@@ -2814,16 +2954,13 @@ ${t("mPhone")}: ${phone}${note ? `\n${t("mNote")}: ${note}` : ""}`;
         <div class="tk-label">${t("orderCode")} · ${CONFIG.shopName}</div>
         <div class="tk-code">${code}</div>
         <div class="tk-body">
-          <span><b>${pricing.productLabel}</b></span>
-          <span>${pricing.planLabel}</span>
-          ${hasDisc ? `<span>${t("mDiscount")}: <b>${discountCode}</b></span>` : ""}
+          ${lines.map(item => `<span><b>${item.productLabel}</b> · ${item.planLabel} · ${money(item.total)}</span>`).join("")}
+          ${hasDisc ? `<span>${t("mDiscount")}: <b>${escapeHtml(discountCode)}</b></span>` : ""}
         </div>
       </div>
       <div class="summary-lines">
-        <div class="summary-row"><span>${t("mProduct")}</span><b>${pricing.productLabel}</b></div>
-        <div class="summary-row"><span>${t("choosePlan")}</span><b>${pricing.planLabel}</b></div>
-        <div class="summary-row"><span>${t("mName")}</span><b>${name} · ${phone}</b></div>
-        ${note ? `<div class="summary-row"><span>${t("mNote")}</span><b>${note}</b></div>` : ""}
+        <div class="summary-row"><span>${t("mName")}</span><b>${escapeHtml(name)} · ${phone}</b></div>
+        ${note ? `<div class="summary-row"><span>${t("mNote")}</span><b>${escapeHtml(note)}</b></div>` : ""}
       </div>
       <div class="summary-total"><span>${t("totalDue")}</span><b>${priceLine}</b></div>
       <div class="summary-warranty">✓ ${t("warrantyMini")}</div>
@@ -2850,6 +2987,15 @@ ${t("mPhone")}: ${phone}${note ? `\n${t("mNote")}: ${note}` : ""}`;
     </div>
     <p class="mini">${t("finalHint")}</p>`;
 
+  modalTop();
+  if (fromCart || cart.some(row => row.icon === cur.icon && row.plan === cur.plans[curPlan].label.en && row.qty === accounts)) {
+    cart = fromCart ? [] : cart.filter(row => row.icon !== cur.icon);
+    saveCart();
+  }
+  lastReceipt = {code,html:mBody.innerHTML,msg};
+  bindReceiptCopy(msg);
+}
+function bindReceiptCopy(msg){
   $("#copyMsg").onclick = async (e) => {
     const button = e.currentTarget;
     try { await navigator.clipboard.writeText(msg); }

@@ -1194,10 +1194,23 @@ footer{padding:38px 0 108px;border-color:rgba(255,255,255,.09)}
 @media(max-width:360px){.rewards{padding:11px 6px}.reward-step{font-size:.7rem}.suggestion{gap:7px}}
 /* Homepage bundle offer */
 #bundleBanner{
+  position:relative;isolation:isolate;overflow:hidden;
   display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:22px;
   margin-top:20px;padding:21px 24px;border:1px solid #826134;border-radius:18px;
   background:radial-gradient(ellipse at 0 0,#69431c88,transparent 54%),
     linear-gradient(110deg,#271f16,#191715 60%,#342715);
+}
+@media(prefers-reduced-motion:no-preference){
+  #bundleBanner::before{
+    content:"";position:absolute;inset:-10% 0;z-index:-1;pointer-events:none;
+    background:linear-gradient(112deg,transparent 32%,#f8ab2412 42%,#ffca523d 48%,
+      #fff1af54 50%,#ffcb5233 52%,#f4a7220d 60%,transparent 68%);
+    animation:bundleShine 6s ease-in-out infinite;
+  }
+  @keyframes bundleShine{
+    0%{transform:translateX(-110%)}
+    36%,100%{transform:translateX(110%)}
+  }
 }
 .bundle-kicker{display:flex;align-items:center;gap:8px;color:#ffda8d;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
 #bundleTitle{font-size:clamp(21px,2.1vw,28px);line-height:1.2;margin:5px 0;color:#fff7e8;letter-spacing:-.02em}

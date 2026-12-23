@@ -1117,7 +1117,7 @@ footer{padding:38px 0 108px;border-color:rgba(255,255,255,.09)}
 .arrival-head,.arrival-controls{display:flex;align-items:center;gap:9px}
 .arrival-head{justify-content:space-between;margin-bottom:12px;color:var(--gold)}
 #arrivalName{font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;margin:0}
-.arrival-controls{font-size:13px;font-variant-numeric:tabular-nums}
+.arrival-controls{white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums}
 .arrival-controls button{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#201e1b;color:var(--gold);border:1px solid #685331;font-size:22px;cursor:pointer}
 .arrival-controls button:hover{background:#40341f}
 #arrivalTrack{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
@@ -1418,10 +1418,10 @@ const CONFIG = {
   shopName: "HAZELNUTTUNES",
   currency: "A$",             // tất cả giá trên trang là đô-la Úc (AUD)
   cartOffers: [
-    {apps:2, minimum:30, save:3},
-    {apps:3, minimum:60, save:7},
-    {apps:4, minimum:100, save:15},
-    {apps:5, minimum:150, save:20}
+    {apps:2, minimum:30, save:5},
+    {apps:3, minimum:60, save:9},
+    {apps:4, minimum:100, save:19},
+    {apps:5, minimum:150, save:29}
   ],
   discountPercent: 10,        // % giảm cho khách để lại email
 
@@ -2043,7 +2043,13 @@ const CONFIG = {
     { q: { vi: "Bảo hành hoạt động thế nào?", en: "How does the warranty work?" },
       a: { vi: "Gói được bảo hành trong thời hạn sử dụng. Khi có lỗi, hãy gửi mã đơn cho nhân viên để được kiểm tra và xử lý theo phạm vi bảo hành.", en: "Warranty applies throughout the plan term. If an issue occurs, send your order code so our staff can check and resolve covered issues." } },
     { q: { vi: "Mua nhiều có được giảm giá không?", en: "Any discount for buying more?" },
-      a: { vi: "Có. Mua 2 app từ A$30 giảm A$3, 3 app từ A$60 giảm A$7, 4 app từ A$100 giảm A$15, 5 app trở lên từ A$150 giảm A$20. Giỏ hàng tính theo số app khác nhau và tổng trước giảm giá. Bạn được hưởng ưu đãi cao nhất đủ điều kiện, kể cả mã 10% nếu có. Các ưu đãi này không cộng dồn.", en: "Yes. Save A$3 on 2 apps from A$30, A$7 on 3 from A$60, A$15 on 4 from A$100 or A$20 on 5 or more from A$150. We count distinct apps and use the subtotal before discounts. The best eligible offer applies automatically, including your 10% code if available. These offers do not stack." } }
+      get a(){
+        const tiers = CONFIG.cartOffers;
+        return {
+          vi: tiers.map(t => `Từ ${t.apps} app và ${money(t.minimum)} giảm ${money(t.save)}.`).join(" ") + " Giỏ hàng tính theo số app khác nhau và tổng trước giảm giá. Shop tự chọn mức giảm cao nhất giữa combo và mã ưu đãi, không cộng dồn.",
+          en: tiers.map(t => `Save ${money(t.save)} on ${t.apps}+ apps from ${money(t.minimum)}.`).join(" ") + " We count distinct apps and use the subtotal before discounts. The best eligible offer applies automatically. Discounts do not stack."
+        };
+      } }
   ]
 };
 /* ##############################################################
@@ -2242,13 +2248,17 @@ window.addEventListener("scroll", syncProductToolsToggle, { passive:true });
 window.addEventListener("resize", syncProductToolsToggle);
 
 /* ---------- vẽ giao diện theo ngôn ngữ / render language ---------- */
+let arrivalTimer;
+let arrivalsPaused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function renderArrivals(){
+  clearInterval(arrivalTimer);
   const vi = lang === "vi";
   $("#arrivals").innerHTML = `
     <div class="arrival-head">
       <h2 id="arrivalName">${vi ? "Ứng dụng mới cập nhật" : "New arrivals"}</h2>
       <div class="arrival-controls">
-        <span id="arrivalCount" aria-live="polite"></span>
+        <span id="arrivalCount"></span>
+        <button type="button" id="arrivalPlay" aria-controls="arrivalTrack"></button>
         <button type="button" aria-controls="arrivalTrack" aria-label="${vi ? "Ứng dụng trước" : "Previous app"}">‹</button>
         <button type="button" aria-controls="arrivalTrack" aria-label="${vi ? "Ứng dụng tiếp theo" : "Next app"}">›</button>
       </div>
@@ -2293,11 +2303,39 @@ function renderArrivals(){
     const target = (current() + step + count) % count;
     track.scrollTo({left:distance(target),behavior:reduceMotion ? "auto" : "smooth"});
   }
-  $("#arrivals").querySelectorAll(".arrival-controls button").forEach((b,i) => b.onclick = () => move(i ? 1 : -1));
+  const play = $("#arrivalPlay");
+  let touching = false;
+  function restart(){
+    clearInterval(arrivalTimer);
+    if (arrivalsPaused || touching || cards.length < 2) return;
+    arrivalTimer = setInterval(() => {
+      if (document.hidden || document.body.style.overflow === "hidden" ||
+          track.querySelector(":focus-visible") || track.matches(":focus-visible")) return;
+      if (last()) move(1);
+    }, 5000);
+  }
+  function updatePlay(){
+    const label = arrivalsPaused ? tr("Tự động trượt","Start slideshow") : tr("Tạm dừng","Pause slideshow");
+    play.title = label;
+    play.setAttribute("aria-label",label);
+    play.innerHTML = `<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="${arrivalsPaused ? "M4 2L14 8L4 14Z" : "M3 2h3v12H3zM10 2h3v12h-3z"}"/></svg>`;
+    $("#arrivalCount").setAttribute("aria-live",arrivalsPaused ? "polite" : "off");
+    restart();
+  }
+  play.onclick = () => { arrivalsPaused = !arrivalsPaused; updatePlay(); };
+  updatePlay();
+  track.addEventListener("touchstart", () => { touching = true; restart(); }, {passive:true});
+  track.ontouchend = track.ontouchcancel = e => { touching = e.touches.length > 0; restart(); };
+  track.addEventListener("wheel",restart,{passive:true});
+  $("#arrivals").querySelectorAll(".arrival-controls button:not(#arrivalPlay)").forEach((b,i) => b.onclick = () => {
+    move(i ? 1 : -1);
+    restart();
+  });
   track.onkeydown = e => {
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
       e.preventDefault();
       move(e.key === "ArrowLeft" ? -1 : 1);
+      restart();
     }
   };
   track.onscroll = update;
@@ -2982,7 +3020,7 @@ function renderStep1(){
     <div class="note-box">${t("payLater")}</div>
     <button class="pillbtn gold wide" id="toStep2">${tr("Mua ngay gói này","Buy this plan now")}</button>
     <button class="pillbtn wide" id="addCart">${cart.some(row => row.icon === cur.icon) ? tr("Cập nhật giỏ hàng","Update cart") : tr("+ Thêm vào giỏ hàng","+ Add to cart")}</button>
-    <p class="mini">${tr("Mua từ 2 app khác nhau với đơn từ A$30 để nhận ưu đãi combo đến A$20.","Bundle 2 or more different apps from A$30 and save up to A$20.")}</p>`;
+    <p class="mini">${tr(`Mua từ ${CONFIG.cartOffers[0].apps} app khác nhau với đơn từ ${money(CONFIG.cartOffers[0].minimum)} để được giảm đến ${money(CONFIG.cartOffers.at(-1).save)}.`,`Bundle ${CONFIG.cartOffers[0].apps} or more different apps from ${money(CONFIG.cartOffers[0].minimum)} and save up to ${money(CONFIG.cartOffers.at(-1).save)}.`)}</p>`;
   mBody.querySelectorAll(".plan").forEach(pl => pl.addEventListener("click", () => {
     mBody.querySelectorAll(".plan").forEach(x => x.classList.remove("sel"));
     pl.classList.add("sel"); pl.querySelector("input").checked = true;
